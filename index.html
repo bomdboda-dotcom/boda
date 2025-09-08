@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>Untitled</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Funky PicsLab — DIY PicsArt Style Playground</title>
+  <meta name="description" content="A funky single-file web playground inspired by PicsArt: image editor (filters, stickers, text), templates, tutorials and gallery." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a; /* dark nautical */
+      --card:#0b1220;
+      --accent:#ff6b6b; /* coral */
+      --accent-2:#ffd166; /* mango */
+      --muted:#9aa4b2;
+      --glass: rgba(255,255,255,0.04);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#071029 0%, #0f172a 60%);font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;color:#e6eef6}
+    header{position:sticky;top:0;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);backdrop-filter: blur(6px); border-bottom:1px solid rgba(255,255,255,0.03);}
+    .nav{max-width:1200px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px;font-family:Fredoka;color:var(--accent-2);font-weight:800}
+    .brand .logo{width:40px;height:40px;border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,0.5)}
+    nav a{color:var(--muted);text-decoration:none;font-weight:600;margin-right:10px}
+    .spacer{flex:1}
+    .btn{background:linear-gradient(90deg,var(--accent),#ff9a9a);border:none;padding:8px 14px;border-radius:999px;color:#0b1220;font-weight:800;cursor:pointer}
+
+    .container{max-width:1200px;margin:28px auto;padding:0 18px}
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:20px;align-items:center}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:26px;border-radius:var(--radius);box-shadow:0 12px 40px rgba(3,6,23,0.6)}
+    h1{font-family:Fredoka;font-size:32px;margin:0 0 6px;color:white}
+    p.lead{color:var(--muted);margin:0 0 16px}
+
+    /* Editor area */
+    .editor{display:grid;grid-template-columns:1fr 320px;gap:18px;margin-top:18px}
+    .canvas-wrap{background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center}
+    canvas#editorCanvas{background:linear-gradient(180deg,#081022, #0b1220);width:100%;max-width:820px;border-radius:10px;border:1px solid rgba(255,255,255,0.04)}
+
+    .controls{background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+    .controls h3{margin:0;font-size:16px;color:var(--accent-2)}
+    .range{display:flex;gap:8px;align-items:center}
+    .range input[type=range]{flex:1}
+    .sticker-list{display:flex;flex-wrap:wrap;gap:10px}
+    .sticker{width:64px;height:64px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));display:grid;place-items:center;cursor:pointer;border:1px solid rgba(255,255,255,0.03)}
+
+    /* Templates & gallery */
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    .card-t{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:14px}
+
+    footer{margin:36px 0;color:var(--muted);text-align:center}
+
+    /* small screens */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr}
+      .editor{grid-template-columns:1fr}
+      canvas#editorCanvas{max-width:100%;height:420px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo">🎨</div>
+        <div>Funky PicsLab</div>
+      </div>
+      <nav style="margin-left:14px">
+        <a href="#editor">Editor</a>
+        <a href="#templates">Templates</a>
+        <a href="#tutorials">Tutorials</a>
+        <a href="#gallery">Gallery</a>
+      </nav>
+      <div class="spacer"></div>
+      <button class="btn" id="downloadBtn">Download</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <h1>Funky PicsLab</h1>
+        <p class="lead">A playful, PicsArt‑style web playground: upload an image, apply funky filters, add stickers & text, and download your art — no signup required.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="startEdit">Start Editing</button>
+          <button class="btn" id="openTemplates" style="background:linear-gradient(90deg,var(--accent-2),#ffd7a8)">Open Templates</button>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-hidden="true">
+        <h3 style="margin:0 0 8px;color:var(--accent-2)">Quick Tips</h3>
+        <ul style="margin:0;padding-left:18px;color:var(--muted)">
+          <li>Use stickers to create a collage vibe.</li>
+          <li>Combine filters for a unique color grade.</li>
+          <li>Export as PNG to keep transparency.</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section id="editor" style="margin-top:18px">
+      <div class="editor">
+        <div class="canvas-wrap">
+          <input type="file" id="fileInput" accept="image/*" aria-label="Upload image" />
+          <canvas id="editorCanvas" width="800" height="520"></canvas>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn" id="addTextBtn">Add Text</button>
+            <button class="btn" id="clearBtn" style="background:linear-gradient(90deg,#9999ff,#6b9cff)">Clear</button>
+            <label style="display:flex;align-items:center;gap:8px;color:var(--muted)"><input type="checkbox" id="gridToggle"/> Show Grid</label>
+          </div>
+        </div>
+
+        <aside class="controls">
+          <h3>Filters</h3>
+          <div class="range"><label style="width:70px">Brightness</label><input type="range" id="brightness" min="0" max="200" value="100"/></div>
+          <div class="range"><label style="width:70px">Contrast</label><input type="range" id="contrast" min="0" max="200" value="100"/></div>
+          <div class="range"><label style="width:70px">Saturation</label><input type="range" id="saturation" min="0" max="200" value="100"/></div>
+          <div class="range"><label style="width:70px">Blur</label><input type="range" id="blur" min="0" max="10" value="0"/></div>
+          <div class="range"><label style="width:70px">Sepia</label><input type="range" id="sepia" min="0" max="100" value="0"/></div>
+
+          <h3>Stickers</h3>
+          <div class="sticker-list" id="stickers">
+            <!-- Small inline SVG stickers -->
+            <div class="sticker" data-sticker="star">⭐</div>
+            <div class="sticker" data-sticker="heart">💖</div>
+            <div class="sticker" data-sticker="spark">✨</div>
+            <div class="sticker" data-sticker="sung">🕶️</div>
+            <div class="sticker" data-sticker="mango">🥭</div>
+          </div>
+
+          <h3>Layers</h3>
+          <div style="display:flex;gap:8px"><button id="bringFront" class="btn">Bring Front</button><button id="sendBack" class="btn">Send Back</button></div>
+
+          <h3>Quick Actions</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="flipH" class="btn">Flip H</button>
+            <button id="flipV" class="btn">Flip V</button>
+            <button id="resetFilters" class="btn">Reset</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="templates" style="margin-top:28px">
+      <h2 style="margin:0 0 12px;font-family:Fredoka;color:var(--accent-2)">Templates</h2>
+      <div class="grid" id="templateGrid">
+        <div class="card-t"><strong>Instagram Story</strong><div style="height:120px;background:linear-gradient(45deg,#ff9a9a,#ffd166);border-radius:8px;margin-top:8px"></div></div>
+        <div class="card-t"><strong>Poster</strong><div style="height:120px;background:linear-gradient(45deg,#6b9cff,#9dffb0);border-radius:8px;margin-top:8px"></div></div>
+        <div class="card-t"><strong>Thumbnail</strong><div style="height:120px;background:linear-gradient(45deg,#ffd166,#ff6b6b);border-radius:8px;margin-top:8px"></div></div>
+        <div class="card-t"><strong>Collage</strong><div style="height:120px;background:linear-gradient(45deg,#7afcff,#b28cff);border-radius:8px;margin-top:8px"></div></div>
+      </div>
+    </section>
+
+    <section id="tutorials" style="margin-top:28px">
+      <h2 style="margin:0 0 12px;font-family:Fredoka;color:var(--accent-2)">Quick Tutorials</h2>
+      <div class="grid">
+        <div class="card-t"><strong>Bright Pop Color</strong><p style="color:var(--muted)">Increase saturation, add warm tint + vignette.</p></div>
+        <div class="card-t"><strong>Retro Film Look</strong><p style="color:var(--muted)">Lower contrast, add grain, apply sepia slightly.</p></div>
+        <div class="card-t"><strong>Sticker Collage</strong><p style="color:var(--muted)">Add multiple stickers + rotate + shadows.</p></div>
+      </div>
+    </section>
+
+    <section id="gallery" style="margin-top:28px">
+      <h2 style="margin:0 0 12px;font-family:Fredoka;color:var(--accent-2)">Local Gallery</h2>
+      <p style="color:var(--muted)">Saved images are stored in your browser. Try editing then export — they will appear here.</p>
+      <div class="grid" id="galleryGrid"></div>
+    </section>
+
+    <footer>
+      Built with ❤️ — Funky PicsLab (not affiliated with PicsArt). Remix and use freely.
+    </footer>
+  </main>
+
+  <script>
+    // Tiny client-side image editor using Canvas
+    const fileInput = document.getElementById('fileInput');
+    const canvas = document.getElementById('editorCanvas');
+    const ctx = canvas.getContext('2d');
+    let baseImage = new Image();
+    let stickers = [];
+    let layers = []; // each layer: {type:'image'|'sticker'|'text', data...}
+
+    function fitCanvasToImage(img){
+      const maxW = 820, maxH = 520;
+      let w = img.width, h = img.height;
+      const ratio = Math.min(maxW / w, maxH / h, 1);
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(h * ratio);
+    }
+
+    fileInput.addEventListener('change', (e)=>{
+      const f = e.target.files[0];
+      if(!f) return; const url = URL.createObjectURL(f);
+      baseImage = new Image();
+      baseImage.onload = ()=>{ fitCanvasToImage(baseImage); layers = [{type:'image', img: baseImage, x:0,y:0,w:canvas.width,h:canvas.height}]; render(); }
+      baseImage.src = url;
+    });
+
+    // Filters controls
+    const controls = ['brightness','contrast','saturation','blur','sepia'].reduce((acc,id)=>{acc[id]=document.getElementById(id);return acc},{})
+    Object.values(controls).forEach(el=>el && el.addEventListener('input', render));
+
+    function applyFilters(){
+      const b = controls.brightness.value/100;
+      const c = controls.contrast.value/100;
+      const s = controls.saturation.value/100;
+      const blur = controls.blur.value;
+      const sep = controls.sepia.value/100;
+      // CSS filter string
+      return `brightness(${b}) contrast(${c}) saturate(${s}) blur(${blur}px)`;
+    }
+
+    // Draw layers and stickers
+    function render(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      // draw image layer
+      const imgLayer = layers.find(l=>l.type==='image');
+      if(imgLayer){
+        // draw to an offscreen canvas to apply filters via css-like approach
+        const off = document.createElement('canvas'); off.width = canvas.width; off.height = canvas.height; const octx = off.getContext('2d');
+        octx.drawImage(imgLayer.img,0,0,canvas.width,canvas.height);
+        // apply pixel-level sepia & saturation & contrast & brightness
+        let idata = octx.getImageData(0,0,off.width,off.height);
+        const data = idata.data;
+        const b = controls.brightness.value/100;
+        const c = controls.contrast.value/100;
+        const s = controls.saturation.value/100;
+        const sep = controls.sepia.value/100;
+        for(let i=0;i<data.length;i+=4){
+          // brightness
+          data[i] *= b; data[i+1] *= b; data[i+2] *= b;
+          // saturation (naive) - lerp towards grayscale
+          const gray = 0.3086*data[i] + 0.6094*data[i+1] + 0.0820*data[i+2];
+          data[i] = gray + (data[i]-gray)*s;
+          data[i+1] = gray + (data[i+1]-gray)*s;
+          data[i+2] = gray + (data[i+2]-gray)*s;
+          // contrast (simple)
+          data[i] = ((data[i]-128)*c)+128;
+          data[i+1] = ((data[i+1]-128)*c)+128;
+          data[i+2] = ((data[i+2]-128)*c)+128;
+          // sepia overlay
+          if(sep>0){
+            const r = data[i], g = data[i+1], bl = data[i+2];
+            data[i]   = r*(1-sep) + (r*0.393 + g*0.769 + bl*0.189)*sep;
+            data[i+1] = g*(1-sep) + (r*0.349 + g*0.686 + bl*0.168)*sep;
+            data[i+2] = bl*(1-sep) + (r*0.272 + g*0.534 + bl*0.131)*sep;
+          }
+        }
+        octx.putImageData(idata,0,0);
+        // draw blurred if needed
+        const blurVal = controls.blur.value;
+        if(blurVal>0){
+          ctx.filter = `blur(${blurVal}px)`;
+          ctx.drawImage(off,0,0);
+          ctx.filter = 'none';
+        }else{
+          ctx.drawImage(off,0,0);
+        }
+      } else {
+        // empty canvas placeholder
+        ctx.fillStyle = '#071326'; ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = '#345'; ctx.font = '18px Inter'; ctx.fillText('Upload an image to start', 20,40);
+      }
+
+      // draw sticker & text layers
+      layers.filter(l=>l.type!=='image').forEach(layer=>{
+        if(layer.type==='sticker'){
+          // simple emoji stickers
+          ctx.font = `${layer.size}px serif`;
+          ctx.fillText(layer.char, layer.x, layer.y);
+        }
+        if(layer.type==='text'){
+          ctx.font = `${layer.size}px ${layer.font || 'Fredoka'}`;
+          ctx.fillStyle = layer.color || '#fff';
+          ctx.fillText(layer.text, layer.x, layer.y);
+        }
+      });
+    }
+
+    // sticker clicks -> add layer
+    document.getElementById('stickers').addEventListener('click',(e)=>{
+      const s = e.target.closest('.sticker'); if(!s) return;
+      const char = s.textContent.trim();
+      const layer = {type:'sticker', char, x:50, y:80, size:48};
+      layers.push(layer); render();
+    });
+
+    // Add text
+    document.getElementById('addTextBtn').addEventListener('click', ()=>{
+      const txt = prompt('Enter your text:','Funky Pic'); if(!txt) return;
+      const layer = {type:'text', text:txt, x:40, y:120, size:36, color:'#fff'};
+      layers.push(layer); render();
+    });
+
+    // Flip and transforms
+    document.getElementById('flipH').addEventListener('click', ()=>{
+      if(!layers[0]) return; // image layer
+      // flip by drawing mirrored - we do a simple canvas transform
+      const off = document.createElement('canvas'); off.width=canvas.width; off.height=canvas.height; const octx = off.getContext('2d');
+      octx.translate(canvas.width,0); octx.scale(-1,1); octx.drawImage(layers[0].img,0,0,canvas.width,canvas.height);
+      const flipped = new Image(); flipped.src = off.toDataURL(); flipped.onload=()=>{ layers[0].img = flipped; render(); }
+    });
+    document.getElementById('flipV').addEventListener('click', ()=>{
+      if(!layers[0]) return;
+      const off = document.createElement('canvas'); off.width=canvas.width; off.height=canvas.height; const octx = off.getContext('2d');
+      octx.translate(0,canvas.height); octx.scale(1,-1); octx.drawImage(layers[0].img,0,0,canvas.width,canvas.height);
+      const flipped = new Image(); flipped.src = off.toDataURL(); flipped.onload=()=>{ layers[0].img = flipped; render(); }
+    });
+
+    // bring front / send back
+    document.getElementById('bringFront').addEventListener('click', ()=>{ if(layers.length>1){ const l=layers.pop(); layers.push(l); render(); }});
+    document.getElementById('sendBack').addEventListener('click', ()=>{ if(layers.length>1){ const l=layers.pop(); layers.unshift(l); render(); }});
+
+    // reset
+    document.getElementById('resetFilters').addEventListener('click', ()=>{ ['brightness','contrast','saturation'].forEach(id=>document.getElementById(id).value=100); document.getElementById('blur').value=0; document.getElementById('sepia').value=0; render(); });
+
+    // clear
+    document.getElementById('clearBtn').addEventListener('click', ()=>{ layers = layers.filter(l=>l.type!=='sticker' && l.type!=='text'); render(); });
+
+    // download
+    document.getElementById('downloadBtn').addEventListener('click', ()=>{
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a'); a.href=url; a.download = 'funky-picslab.png'; a.click();
+      // save to local gallery
+      saveToGallery(url);
+    });
+
+    // gallery storage
+    function saveToGallery(dataUrl){
+      const g = JSON.parse(localStorage.getItem('funkyPicsGallery')||'[]');
+      g.unshift({url:dataUrl, ts:new Date().toISOString()});
+      localStorage.setItem('funkyPicsGallery', JSON.stringify(g.slice(0,24)));
+      loadGallery();
+    }
+    function loadGallery(){
+      const grid = document.getElementById('galleryGrid'); grid.innerHTML='';
+      const g = JSON.parse(localStorage.getItem('funkyPicsGallery')||'[]');
+      g.forEach(item=>{
+        const d = document.createElement('div'); d.className='card-t'; d.innerHTML = `<img src="${item.url}" style="width:100%;border-radius:8px;display:block"/><div style="font-size:12px;color:var(--muted);margin-top:6px">${new Date(item.ts).toLocaleString()}</div>`;
+        grid.appendChild(d);
+      });
+    }
+    loadGallery();
+
+    // Templates quick open
+    document.getElementById('openTemplates').addEventListener('click', ()=>{ window.location.hash = '#templates'; document.getElementById('templateGrid').scrollIntoView({behavior:'smooth'}); });
+    document.getElementById('startEdit').addEventListener('click', ()=>{ window.location.hash='#editor'; canvas.scrollIntoView({behavior:'smooth'}); });
+
+    // grid toggle
+    document.getElementById('gridToggle').addEventListener('change',(e)=>{
+      if(e.target.checked){ ctx.strokeStyle='rgba(255,255,255,0.03)'; for(let x=0;x<canvas.width;x+=20){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); } for(let y=0;y<canvas.height;y+=20){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke(); } } else render();
+    });
+
+    // simple drag for sticker/text layers
+    let dragging = null, offset = {x:0,y:0};
+    canvas.addEventListener('mousedown', (e)=>{
+      const rect = canvas.getBoundingClientRect(); const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      // find topmost layer within hitbox (sticker/text only)
+      for(let i=layers.length-1;i>=0;i--){ const L=layers[i]; if(L.type!=='image'){ const w = L.size||36; if(x>=L.x-10 && x<=L.x+w && y>=L.y-(L.size||36) && y<=L.y+10){ dragging = {layer:L,index:i}; offset.x = x - L.x; offset.y = y - L.y; break; } } }
+    });
+    window.addEventListener('mousemove',(e)=>{ if(!dragging) return; const rect = canvas.getBoundingClientRect(); const x = e.clientX - rect.left, y = e.clientY - rect.top; dragging.layer.x = x - offset.x; dragging.layer.y = y - offset.y; render(); });
+    window.addEventListener('mouseup', ()=>{ dragging=null; });
+
+    // touch friendly: translate touch to mouse events
+    canvas.addEventListener('touchstart',(e)=>{ const t = e.touches[0]; const rect = canvas.getBoundingClientRect(); const me = new MouseEvent('mousedown',{clientX:t.clientX,clientY:t.clientY}); canvas.dispatchEvent(me); }, {passive:false});
+    canvas.addEventListener('touchmove',(e)=>{ const t = e.touches[0]; const rect = canvas.getBoundingClientRect(); const me = new MouseEvent('mousemove',{clientX:t.clientX,clientY:t.clientY}); window.dispatchEvent(me); }, {passive:false});
+    canvas.addEventListener('touchend',()=>{ window.dispatchEvent(new MouseEvent('mouseup')); });
+
+    // small accessibility: keyboard shortcut to download (D)
+    window.addEventListener('keydown',(e)=>{ if(e.key.toLowerCase()==='d'){ document.getElementById('downloadBtn').click(); } if(e.key.toLowerCase()==='r'){ document.getElementById('resetFilters').click(); } });
+
+    // initial render
+    render();
+  </script>
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
